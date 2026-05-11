@@ -1,0 +1,134 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                   Int       @id @default(autoincrement())
+  name                 String
+  email                String    @unique
+  password             String
+  role                 String    @default("USER")
+  avatar               String?
+  language             String    @default("uz")
+  theme                String    @default("dark")
+  notificationsEnabled Boolean   @default(true)
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+
+  rooms         Room[]
+  devices       Device[]
+  automations   Automation[]
+  notifications Notification[]
+
+  @@map("users")
+}
+
+model Room {
+  id          Int      @id @default(autoincrement())
+  name        String
+  icon        String   @default("mdi-home")
+  floor       Int      @default(1)
+  description String?
+  userId      Int
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  devices Device[]
+
+  @@index([userId])
+  @@map("rooms")
+}
+
+model Device {
+  id        Int      @id @default(autoincrement())
+  name      String
+  type      String
+  category  String
+  status    String   @default("ONLINE")
+  value     Float?
+  valueBool Boolean?
+  unit      String?
+  minValue  Float?
+  maxValue  Float?
+  threshold Float?
+  pin       Int?
+  roomId    Int
+  userId    Int
+  lastSeen  DateTime @default(now())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  room               Room           @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  user               User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sensorData         SensorData[]
+  notifications      Notification[]
+  triggerAutomations Automation[]   @relation("TriggerDevice")
+  actionAutomations  Automation[]   @relation("ActionDevice")
+
+  @@index([roomId])
+  @@index([userId])
+  @@index([category])
+  @@index([status])
+  @@map("devices")
+}
+
+model SensorData {
+  id        Int      @id @default(autoincrement())
+  deviceId  Int
+  value     Float
+  timestamp DateTime @default(now())
+
+  device Device @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+
+  @@index([deviceId, timestamp(sort: Desc)])
+  @@index([timestamp(sort: Desc)])
+  @@map("sensor_data")
+}
+
+model Automation {
+  id              Int       @id @default(autoincrement())
+  name            String
+  userId          Int
+  triggerType     String
+  triggerDeviceId Int?
+  condition       String?
+  triggerValue    Float?
+  schedule        String?
+  actionDeviceId  Int
+  actionCommand   String
+  actionValue     Float?
+  isActive        Boolean   @default(true)
+  lastTriggered   DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  user          User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  triggerDevice Device? @relation("TriggerDevice", fields: [triggerDeviceId], references: [id], onDelete: SetNull)
+  actionDevice  Device  @relation("ActionDevice", fields: [actionDeviceId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isActive])
+  @@map("automations")
+}
+
+model Notification {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  title     String
+  message   String
+  type      String
+  deviceId  Int?
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  device Device? @relation(fields: [deviceId], references: [id], onDelete: SetNull)
+
+  @@index([userId, isRead, createdAt(sort: Desc)])
+  @@map("notifications")
+}
