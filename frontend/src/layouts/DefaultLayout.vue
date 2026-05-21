@@ -40,7 +40,7 @@ function handleLogout() {
       <v-icon v-if="rail" color="primary" size="28">mdi-home-lightning-bolt</v-icon>
       <template v-else>
         <v-icon color="primary" size="28" class="mr-2">mdi-home-lightning-bolt</v-icon>
-        <span class="text-h6 font-weight-bold">Smart Home</span>
+        <span class="text-h6 font-weight-bold">ThermoHome</span>
       </template>
     </div>
 

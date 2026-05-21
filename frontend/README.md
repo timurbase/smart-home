@@ -1,38 +1,24 @@
-# frontend
+# ThermoHome Frontend
 
-This template should help get you started developing with Vue 3 in Vite.
+Vue.js 3 + Vite + Vuetify frontend. Interfeys xonalar bo'yicha issiqlik holatini, real-time sensorlarni, rangli heat map kartalarini, grafik tahlilni va avtomatlashtirish qoidalarini ko'rsatadi.
 
-## Recommended IDE Setup
+## Sahifalar
 
-[VS Code](https://code.visualstudio.com/) + [Vue (Official)](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur).
+- Dashboard: umumiy issiqlik statusi va smart home holati
+- Xonalar: rangli xona kartalari, harorat statuslari
+- Xona tafsiloti: xona me'yori, model harorati, sovutish va qo'shni xona ta'siri
+- Tahlil: issiqlik modeli grafigi va sensor grafigi
+- Avtomatlashtirish: sensor yoki `HEAT_STATUS` asosidagi qoidalar
 
-## Recommended Browser Setup
+## Ishga Tushirish
 
-- Chromium-based browsers (Chrome, Edge, Brave, etc.):
-  - [Vue.js devtools](https://chromewebstore.google.com/detail/vuejs-devtools/nhdogjmejiglipccpnnnanhbledajbpd)
-  - [Turn on Custom Object Formatter in Chrome DevTools](http://bit.ly/object-formatters)
-- Firefox:
-  - [Vue.js devtools](https://addons.mozilla.org/en-US/firefox/addon/vue-js-devtools/)
-  - [Turn on Custom Object Formatter in Firefox DevTools](https://fxdx.dev/firefox-devtools-custom-object-formatters/)
-
-## Customize configuration
-
-See [Vite Configuration Reference](https://vite.dev/config/).
-
-## Project Setup
-
-```sh
+```bash
 npm install
-```
-
-### Compile and Hot-Reload for Development
-
-```sh
 npm run dev
 ```
 
-### Compile and Minify for Production
+Production build:
 
-```sh
+```bash
 npm run build
 ```

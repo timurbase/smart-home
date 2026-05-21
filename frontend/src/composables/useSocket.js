@@ -2,10 +2,12 @@ import { onMounted, onUnmounted } from 'vue'
 import { getSocket } from '@/plugins/socket'
 import { useDeviceStore } from '@/stores/devices'
 import { useNotificationStore } from '@/stores/notifications'
+import { useHeatStore } from '@/stores/heat'
 
 export function useSocket() {
   const deviceStore = useDeviceStore()
   const notificationStore = useNotificationStore()
+  const heatStore = useHeatStore()
 
   function setupListeners() {
     const socket = getSocket()
@@ -21,6 +23,14 @@ export function useSocket() {
 
     socket.on('notification:new', (data) => {
       notificationStore.addFromSocket(data)
+    })
+
+    socket.on('heat:updated', (data) => {
+      heatStore.updateFromSocket(data)
+    })
+
+    socket.on('heat:room-status', (data) => {
+      heatStore.updateRoomFromSocket(data)
     })
   }
 
@@ -42,6 +52,8 @@ export function useSocket() {
       socket.off('sensor:data')
       socket.off('device:status')
       socket.off('notification:new')
+      socket.off('heat:updated')
+      socket.off('heat:room-status')
     }
   })
 

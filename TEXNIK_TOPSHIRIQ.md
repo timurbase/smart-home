@@ -1,5 +1,39 @@
 # TEXNIK TOPSHIRIQ
 
+## YANGILANGAN MAVZU
+
+**Issiqlik tarqalish tenglamasi asosida aqlli uy harorat monitoringi va boshqaruv tizimi**
+
+Ushbu texnik topshiriq 2026 upgrade natijasida yangilandi. Tizim Vue.js 3 frontend, Node.js + Express.js backend, SQLite database, Prisma ORM va Socket.io asosida ishlaydi. Loyiha xonalar bo'yicha real-time harorat monitoringi, issiqlik tarqalishining diskret matematik modeli, heat map ko'rinishi va avtomatik sovutish boshqaruvini ta'minlaydi.
+
+### Matematik model
+
+```text
+T_i(t + dt) = T_i(t) + alpha_i * dt * sum(k_ij * (T_j(t) - T_i(t))) + Q_i - C_i
+```
+
+Bu yerda `T_i` - joriy xona harorati, `T_j` - qo'shni xona harorati, `k_ij` - issiqlik o'tish koeffitsienti, `alpha_i` - xonaning issiqlik sezuvchanligi, `Q_i` - isitish ta'siri, `C_i` - sovutish ta'siri.
+
+### Yangi funksional talablar
+
+- Xonalar bo'yicha harorat tarqalishini hisoblash
+- Har bir xonaga `sovuq`, `normal`, `issiq`, `juda issiq` statusini berish
+- Dashboard'da umumiy issiqlik statusi va eng issiq xonani ko'rsatish
+- Analytics sahifasida heat snapshot grafigini ko'rsatish
+- Rooms sahifasida rangli heat map kartalari
+- `HEAT_STATUS` asosida avtomatlashtirish qoidalari
+- Harorat me'yordan oshsa konditsioner yoki ventilyatorni avtomatik yoqish
+- AI, ML, neural network va prediction ishlatmaslik
+
+### Yangi backend modullari
+
+- `backend/src/services/heatSimulation.js`
+- `backend/src/controllers/heatController.js`
+- `backend/src/routes/heat.js`
+- `backend/src/utils/heatStatus.js`
+
+---
+
 ## VUE.JS ASOSIDA "SMART HOME" QURILMALARINI REAL VAQT REJIMIDA BOSHQARISH VA MONITORING QILISH TIZIMI
 
 **Talaba:** Sahobiddinov Adhamjon Vohidjon o'g'li

@@ -6,6 +6,7 @@ const getAll = async (req, res, next) => {
       where: { userId: req.user.id },
       include: {
         triggerDevice: { select: { id: true, name: true, category: true, unit: true } },
+        triggerRoom: { select: { id: true, name: true } },
         actionDevice: { select: { id: true, name: true, category: true } },
       },
       orderBy: { createdAt: 'desc' },
@@ -18,14 +19,18 @@ const getAll = async (req, res, next) => {
 
 const create = async (req, res, next) => {
   try {
-    const { name, triggerType, triggerDeviceId, condition, triggerValue, schedule, actionDeviceId, actionCommand, actionValue } = req.body;
+    const {
+      name, triggerType, triggerDeviceId, triggerRoomId, condition,
+      triggerValue, heatStatus, schedule, actionDeviceId, actionCommand, actionValue,
+    } = req.body;
     const automation = await prisma.automation.create({
       data: {
-        name, triggerType, triggerDeviceId, condition, triggerValue,
-        schedule, actionDeviceId, actionCommand, actionValue, userId: req.user.id,
+        name, triggerType, triggerDeviceId, triggerRoomId, condition, triggerValue,
+        heatStatus, schedule, actionDeviceId, actionCommand, actionValue, userId: req.user.id,
       },
       include: {
         triggerDevice: { select: { id: true, name: true, category: true, unit: true } },
+        triggerRoom: { select: { id: true, name: true } },
         actionDevice: { select: { id: true, name: true, category: true } },
       },
     });
@@ -47,6 +52,7 @@ const update = async (req, res, next) => {
       data: req.body,
       include: {
         triggerDevice: { select: { id: true, name: true, category: true, unit: true } },
+        triggerRoom: { select: { id: true, name: true } },
         actionDevice: { select: { id: true, name: true, category: true } },
       },
     });

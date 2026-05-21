@@ -12,7 +12,7 @@ const getAll = async (req, res, next) => {
     if (roomId) where.roomId = parseInt(roomId);
     if (category) where.category = category;
     if (status) where.status = status;
-    if (search) where.name = { contains: search, mode: 'insensitive' };
+    if (search) where.name = { contains: search };
 
     const [devices, total] = await Promise.all([
       prisma.device.findMany({

@@ -1,4 +1,5 @@
 const prisma = require('../config/database');
+const HeatSimulationService = require('../services/heatSimulation');
 
 const getSummary = async (req, res, next) => {
   try {
@@ -18,6 +19,9 @@ const getSummary = async (req, res, next) => {
         room: { select: { name: true } } },
     });
 
+    const heatService = new HeatSimulationService(req.app.get('io'));
+    const heatState = await heatService.calculateUserHeatState(userId);
+
     res.json({
       success: true,
       data: {
@@ -26,6 +30,8 @@ const getSummary = async (req, res, next) => {
         activeAutomations: automationCount,
         unreadNotifications,
         sensors: recentSensors,
+        heatSummary: heatState.summary,
+        heatRooms: heatState.rooms,
       },
     });
   } catch (err) {

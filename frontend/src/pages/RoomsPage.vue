@@ -1,29 +1,53 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { useRoomStore } from '@/stores/rooms'
-import { getCategoryIcon, getCategoryColor } from '@/utils/formatters'
+import { useHeatStore } from '@/stores/heat'
+import { getCategoryIcon, getCategoryColor, getHeatStatusColor, getHeatStatusName } from '@/utils/formatters'
 
 const roomStore = useRoomStore()
+const heatStore = useHeatStore()
 const dialog = ref(false)
 const editingRoom = ref(null)
-const form = ref({ name: '', icon: 'mdi-home', floor: 1, description: '' })
+const form = ref({
+  name: '', icon: 'mdi-home', floor: 1, description: '',
+  area: null, volume: null, thermalCoeff: 0.12,
+  comfortMin: 20, comfortMax: 26, criticalMax: 30,
+})
 
 const iconOptions = [
   'mdi-bed', 'mdi-sofa', 'mdi-silverware-fork-knife', 'mdi-shower',
   'mdi-tree', 'mdi-desk', 'mdi-garage', 'mdi-door', 'mdi-home',
 ]
 
-onMounted(() => roomStore.fetchRooms())
+onMounted(() => {
+  roomStore.fetchRooms()
+  heatStore.fetchHeatState()
+})
 
 function openCreate() {
   editingRoom.value = null
-  form.value = { name: '', icon: 'mdi-home', floor: 1, description: '' }
+  form.value = {
+    name: '', icon: 'mdi-home', floor: 1, description: '',
+    area: null, volume: null, thermalCoeff: 0.12,
+    comfortMin: 20, comfortMax: 26, criticalMax: 30,
+  }
   dialog.value = true
 }
 
 function openEdit(room) {
   editingRoom.value = room
-  form.value = { name: room.name, icon: room.icon, floor: room.floor, description: room.description || '' }
+  form.value = {
+    name: room.name,
+    icon: room.icon,
+    floor: room.floor,
+    description: room.description || '',
+    area: room.area,
+    volume: room.volume,
+    thermalCoeff: room.thermalCoeff,
+    comfortMin: room.comfortMin,
+    comfortMax: room.comfortMax,
+    criticalMax: room.criticalMax,
+  }
   dialog.value = true
 }
 
@@ -45,6 +69,10 @@ async function deleteRoom(id) {
 function getOnlineCount(devices) {
   return devices?.filter((d) => d.status === 'ONLINE').length || 0
 }
+
+function getRoomHeat(roomId) {
+  return heatStore.rooms.find((room) => room.roomId === roomId)
+}
 </script>
 
 <template>
@@ -59,7 +87,12 @@ function getOnlineCount(devices) {
 
     <v-row v-if="roomStore.rooms.length">
       <v-col v-for="room in roomStore.rooms" :key="room.id" cols="12" sm="6" md="4" lg="3">
-        <v-card class="pa-4 cursor-pointer h-100" :to="`/rooms/${room.id}`" hover>
+        <v-card
+          class="pa-4 cursor-pointer h-100"
+          :to="`/rooms/${room.id}`"
+          :style="{ borderTop: `4px solid ${getHeatStatusColor(getRoomHeat(room.id)?.status)}` }"
+          hover
+        >
           <div class="d-flex align-center justify-space-between mb-3">
             <v-avatar color="primary" variant="tonal" size="48">
               <v-icon>{{ room.icon }}</v-icon>
@@ -85,6 +118,20 @@ function getOnlineCount(devices) {
 
           <h3 class="text-h6 font-weight-bold mb-1">{{ room.name }}</h3>
           <p class="text-caption text-medium-emphasis mb-3">{{ room.floor }}-qavat</p>
+
+          <div v-if="getRoomHeat(room.id)" class="mb-3">
+            <div class="d-flex align-center justify-space-between">
+              <div class="text-h5 font-weight-bold">
+                {{ getRoomHeat(room.id).simulatedTemp.toFixed(1) }}°C
+              </div>
+              <v-chip size="small" :style="{ backgroundColor: `${getHeatStatusColor(getRoomHeat(room.id).status)}22`, color: getHeatStatusColor(getRoomHeat(room.id).status) }">
+                {{ getHeatStatusName(getRoomHeat(room.id).status) }}
+              </v-chip>
+            </div>
+            <div class="text-caption text-medium-emphasis">
+              Me'yor: {{ getRoomHeat(room.id).comfortMin }}–{{ getRoomHeat(room.id).comfortMax }}°C
+            </div>
+          </div>
 
           <div class="d-flex align-center gap-2 flex-wrap">
             <v-chip size="small" variant="tonal" color="secondary">
@@ -139,6 +186,26 @@ function getOnlineCount(devices) {
           </v-select>
           <v-text-field v-model.number="form.floor" label="Qavat" type="number" min="1" max="10" class="mb-2" />
           <v-textarea v-model="form.description" label="Tavsif" rows="2" class="mb-4" />
+          <v-row>
+            <v-col cols="6">
+              <v-text-field v-model.number="form.area" label="Maydon (m²)" type="number" min="1" />
+            </v-col>
+            <v-col cols="6">
+              <v-text-field v-model.number="form.volume" label="Hajm (m³)" type="number" min="1" />
+            </v-col>
+            <v-col cols="6">
+              <v-text-field v-model.number="form.comfortMin" label="Minimal me'yor (°C)" type="number" />
+            </v-col>
+            <v-col cols="6">
+              <v-text-field v-model.number="form.comfortMax" label="Maksimal me'yor (°C)" type="number" />
+            </v-col>
+            <v-col cols="6">
+              <v-text-field v-model.number="form.criticalMax" label="Kritik chegara (°C)" type="number" />
+            </v-col>
+            <v-col cols="6">
+              <v-text-field v-model.number="form.thermalCoeff" label="Issiqlik koeff." type="number" step="0.01" />
+            </v-col>
+          </v-row>
           <div class="d-flex justify-end gap-2">
             <v-btn variant="text" @click="dialog = false">Bekor qilish</v-btn>
             <v-btn type="submit" color="primary">Saqlash</v-btn>

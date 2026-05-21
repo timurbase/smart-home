@@ -2,7 +2,13 @@
 import { onMounted } from 'vue'
 import { useDashboardStore } from '@/stores/dashboard'
 import { useDeviceStore } from '@/stores/devices'
-import { getCategoryIcon, getCategoryColor, getCategoryName, formatSensorValue } from '@/utils/formatters'
+import {
+  getCategoryIcon,
+  getCategoryColor,
+  formatSensorValue,
+  getHeatStatusColor,
+  getHeatStatusName,
+} from '@/utils/formatters'
 
 const dashboardStore = useDashboardStore()
 const deviceStore = useDeviceStore()
@@ -72,6 +78,63 @@ onMounted(() => {
               <div class="text-h4 font-weight-bold">{{ dashboardStore.summary.unreadNotifications }}</div>
               <div class="text-body-2 text-medium-emphasis">Bildirishnomalar</div>
             </div>
+          </div>
+        </v-card>
+      </v-col>
+    </v-row>
+
+    <v-row v-if="dashboardStore.summary?.heatSummary" class="mb-6">
+      <v-col cols="12" md="4">
+        <v-card class="pa-4 h-100" variant="tonal" :style="{ borderColor: getHeatStatusColor(dashboardStore.summary.heatSummary.overallStatus) }">
+          <div class="d-flex align-center justify-space-between">
+            <div>
+              <div class="text-caption text-medium-emphasis mb-1">Umumiy harorat holati</div>
+              <div class="text-h5 font-weight-bold" :style="{ color: getHeatStatusColor(dashboardStore.summary.heatSummary.overallStatus) }">
+                {{ getHeatStatusName(dashboardStore.summary.heatSummary.overallStatus) }}
+              </div>
+            </div>
+            <v-icon size="42" :color="getHeatStatusColor(dashboardStore.summary.heatSummary.overallStatus)">mdi-home-thermometer</v-icon>
+          </div>
+        </v-card>
+      </v-col>
+      <v-col cols="12" md="4">
+        <v-card class="pa-4 h-100">
+          <div class="text-caption text-medium-emphasis mb-1">O'rtacha model harorati</div>
+          <div class="text-h4 font-weight-bold">
+            {{ dashboardStore.summary.heatSummary.averageTemperature?.toFixed(1) }}°C
+          </div>
+          <div class="text-caption text-medium-emphasis">Sensor va issiqlik tarqalish modeli asosida</div>
+        </v-card>
+      </v-col>
+      <v-col cols="12" md="4">
+        <v-card class="pa-4 h-100">
+          <div class="text-caption text-medium-emphasis mb-1">Eng issiq xona</div>
+          <div class="text-h6 font-weight-bold">
+            {{ dashboardStore.summary.heatSummary.hottestRoom?.roomName || '—' }}
+          </div>
+          <div class="text-body-2" :style="{ color: getHeatStatusColor(dashboardStore.summary.heatSummary.hottestRoom?.status) }">
+            {{ dashboardStore.summary.heatSummary.hottestRoom?.simulatedTemp?.toFixed(1) || '—' }}°C ·
+            {{ getHeatStatusName(dashboardStore.summary.heatSummary.hottestRoom?.status) }}
+          </div>
+        </v-card>
+      </v-col>
+    </v-row>
+
+    <v-row v-if="dashboardStore.summary?.heatRooms?.length" class="mb-6">
+      <v-col v-for="room in dashboardStore.summary.heatRooms" :key="room.roomId" cols="12" sm="6" md="4" lg="3">
+        <v-card class="pa-4 h-100" :style="{ borderTop: `4px solid ${getHeatStatusColor(room.status)}` }">
+          <div class="d-flex align-center justify-space-between mb-3">
+            <div class="d-flex align-center">
+              <v-icon class="mr-2" :color="getHeatStatusColor(room.status)">{{ room.roomIcon }}</v-icon>
+              <span class="font-weight-medium">{{ room.roomName }}</span>
+            </div>
+            <v-chip size="small" :style="{ backgroundColor: `${getHeatStatusColor(room.status)}22`, color: getHeatStatusColor(room.status) }">
+              {{ getHeatStatusName(room.status) }}
+            </v-chip>
+          </div>
+          <div class="text-h5 font-weight-bold">{{ room.simulatedTemp.toFixed(1) }}°C</div>
+          <div class="text-caption text-medium-emphasis">
+            Me'yor: {{ room.comfortMin }}–{{ room.comfortMax }}°C
           </div>
         </v-card>
       </v-col>

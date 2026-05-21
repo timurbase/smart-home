@@ -1,21 +1,34 @@
 <script setup>
-import { onMounted, onUnmounted } from 'vue'
+import { computed, onMounted, onUnmounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { useRoomStore } from '@/stores/rooms'
 import { useDeviceStore } from '@/stores/devices'
+import { useHeatStore } from '@/stores/heat'
 import { useSocket } from '@/composables/useSocket'
-import { getCategoryIcon, getCategoryColor, getCategoryName, formatSensorValue } from '@/utils/formatters'
+import {
+  getCategoryIcon,
+  getCategoryColor,
+  getCategoryName,
+  formatSensorValue,
+  getHeatStatusColor,
+  getHeatStatusName,
+} from '@/utils/formatters'
 
 const route = useRoute()
 const roomStore = useRoomStore()
 const deviceStore = useDeviceStore()
+const heatStore = useHeatStore()
 const { subscribeRoom, unsubscribeRoom } = useSocket()
 
 const roomId = parseInt(route.params.id)
+const roomHeat = computed(() => heatStore.rooms.find((room) => room.roomId === roomId))
 
 onMounted(async () => {
   await roomStore.fetchRoom(roomId)
-  await deviceStore.fetchDevices({ roomId })
+  await Promise.all([
+    deviceStore.fetchDevices({ roomId }),
+    heatStore.fetchHeatState(),
+  ])
   subscribeRoom(roomId)
 })
 
@@ -44,6 +57,38 @@ function handleControl(device, value) {
         </p>
       </div>
     </div>
+
+    <v-row v-if="roomHeat" class="mb-6">
+      <v-col cols="12" md="4">
+        <v-card class="pa-4 h-100" :style="{ borderTop: `4px solid ${getHeatStatusColor(roomHeat.status)}` }">
+          <div class="text-caption text-medium-emphasis mb-1">Issiqlik holati</div>
+          <div class="d-flex align-center justify-space-between">
+            <div>
+              <div class="text-h4 font-weight-bold">{{ roomHeat.simulatedTemp.toFixed(1) }}°C</div>
+              <div :style="{ color: getHeatStatusColor(roomHeat.status) }">
+                {{ getHeatStatusName(roomHeat.status) }}
+              </div>
+            </div>
+            <v-icon size="44" :color="getHeatStatusColor(roomHeat.status)">mdi-home-thermometer</v-icon>
+          </div>
+        </v-card>
+      </v-col>
+      <v-col cols="12" md="4">
+        <v-card class="pa-4 h-100">
+          <div class="text-caption text-medium-emphasis mb-1">Me'yor oralig'i</div>
+          <div class="text-h5 font-weight-bold">{{ roomHeat.comfortMin }}–{{ roomHeat.comfortMax }}°C</div>
+          <div class="text-caption text-medium-emphasis">Kritik chegara: {{ roomHeat.criticalMax }}°C</div>
+        </v-card>
+      </v-col>
+      <v-col cols="12" md="4">
+        <v-card class="pa-4 h-100">
+          <div class="text-caption text-medium-emphasis mb-1">Model omillari</div>
+          <div class="text-body-2">Qo'shni xona ta'siri: {{ roomHeat.neighborEffect.toFixed(1) }}°C</div>
+          <div class="text-body-2">Sovutish ta'siri: {{ roomHeat.coolingEffect.toFixed(1) }}°C</div>
+          <div class="text-body-2">Isitish ta'siri: {{ roomHeat.heatingEffect.toFixed(1) }}°C</div>
+        </v-card>
+      </v-col>
+    </v-row>
 
     <v-row v-if="deviceStore.devices.length">
       <v-col v-for="device in deviceStore.devices" :key="device.id" cols="12" sm="6" md="4">

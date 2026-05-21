@@ -27,6 +27,38 @@ class AutomationEngine {
     }
   }
 
+  async checkHeatAutomations(userId, roomHeatState) {
+    try {
+      const automations = await prisma.automation.findMany({
+        where: {
+          userId,
+          triggerRoomId: roomHeatState.roomId,
+          triggerType: 'HEAT_STATUS',
+          isActive: true,
+        },
+        include: { actionDevice: true, triggerRoom: true },
+      });
+
+      for (const automation of automations) {
+        if (!this.canRunAutomation(automation)) continue;
+        if (this.evaluateHeatCondition(roomHeatState.status, automation.condition, automation.heatStatus)) {
+          await this.executeAction(automation, {
+            roomId: roomHeatState.roomId,
+            status: roomHeatState.status,
+            temperature: roomHeatState.simulatedTemp,
+          });
+        }
+      }
+    } catch (err) {
+      logger.error('Heat automation check error:', err.message);
+    }
+  }
+
+  canRunAutomation(automation) {
+    if (!automation.lastTriggered) return true;
+    return Date.now() - new Date(automation.lastTriggered).getTime() > 60 * 1000;
+  }
+
   evaluateCondition(value, condition, threshold) {
     switch (condition) {
       case 'GT': return value > threshold;
@@ -38,7 +70,19 @@ class AutomationEngine {
     }
   }
 
-  async executeAction(automation) {
+  evaluateHeatCondition(currentStatus, condition, expectedStatus) {
+    if (!expectedStatus) return false;
+    const expected = expectedStatus.split(',').map((status) => status.trim());
+
+    switch (condition) {
+      case 'EQ': return currentStatus === expectedStatus;
+      case 'IN': return expected.includes(currentStatus);
+      case 'NEQ': return currentStatus !== expectedStatus;
+      default: return expected.includes(currentStatus);
+    }
+  }
+
+  async executeAction(automation, context = {}) {
     try {
       const data = { lastSeen: new Date() };
       if (automation.actionCommand === 'on') data.valueBool = true;
@@ -65,6 +109,7 @@ class AutomationEngine {
         automationId: automation.id,
         name: automation.name,
         action: automation.actionCommand,
+        context,
       });
 
       logger.info(`Automation triggered: ${automation.name}`);

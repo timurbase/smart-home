@@ -2,17 +2,19 @@
 import { ref, onMounted } from 'vue'
 import automationService from '@/services/automationService'
 import { useDeviceStore } from '@/stores/devices'
+import { useRoomStore } from '@/stores/rooms'
 import { getCategoryIcon, getCategoryColor } from '@/utils/formatters'
 import { formatDateTime } from '@/utils/formatters'
 
 const deviceStore = useDeviceStore()
+const roomStore = useRoomStore()
 const automations = ref([])
 const dialog = ref(false)
 const loading = ref(false)
 
 const form = ref({
-  name: '', triggerType: 'SENSOR', triggerDeviceId: null,
-  condition: 'GT', triggerValue: 30, schedule: '',
+  name: '', triggerType: 'SENSOR', triggerDeviceId: null, triggerRoomId: null,
+  condition: 'GT', triggerValue: 30, heatStatus: 'HOT,VERY_HOT', schedule: '',
   actionDeviceId: null, actionCommand: 'on', actionValue: null,
 })
 
@@ -22,6 +24,20 @@ const conditions = [
   { title: 'Teng (=)', value: 'EQ' },
   { title: 'Katta yoki teng (>=)', value: 'GTE' },
   { title: 'Kichik yoki teng (<=)', value: 'LTE' },
+  { title: 'Ro\'yxatda bor', value: 'IN' },
+]
+
+const heatStatuses = [
+  { title: 'Sovuq', value: 'COLD' },
+  { title: 'Normal', value: 'NORMAL' },
+  { title: 'Issiq', value: 'HOT' },
+  { title: 'Juda issiq', value: 'VERY_HOT' },
+  { title: 'Issiq yoki juda issiq', value: 'HOT,VERY_HOT' },
+]
+
+const heatConditions = [
+  { title: 'Teng', value: 'EQ' },
+  { title: 'Ro\'yxatda bor', value: 'IN' },
 ]
 
 const commands = [
@@ -33,7 +49,10 @@ const commands = [
 onMounted(async () => {
   loading.value = true
   try {
-    await deviceStore.fetchDevices()
+    await Promise.all([
+      deviceStore.fetchDevices(),
+      roomStore.fetchRooms(),
+    ])
     const { data } = await automationService.getAll()
     automations.value = data.data
   } finally {
@@ -81,7 +100,7 @@ async function deleteAutomation(id) {
               <div>
                 <div class="text-body-1 font-weight-medium">{{ auto.name }}</div>
                 <div class="text-caption text-medium-emphasis">
-                  {{ auto.triggerType === 'SENSOR' ? 'Sensor trigger' : 'Jadval' }}
+                  {{ auto.triggerType === 'HEAT_STATUS' ? 'Issiqlik modeli' : auto.triggerType === 'SENSOR' ? 'Sensor trigger' : 'Jadval' }}
                 </div>
               </div>
             </div>
@@ -101,6 +120,10 @@ async function deleteAutomation(id) {
                 {{ getCategoryIcon(auto.triggerDevice.category) }}
               </v-icon>
               {{ auto.triggerDevice.name }} {{ auto.condition }} {{ auto.triggerValue }}{{ auto.triggerDevice.unit || '' }}
+            </v-chip>
+            <v-chip size="small" variant="tonal" color="warning" v-else-if="auto.triggerRoom">
+              <v-icon start size="14">mdi-home-thermometer</v-icon>
+              {{ auto.triggerRoom.name }}: {{ auto.heatStatus }}
             </v-chip>
             <v-icon size="16">mdi-arrow-right</v-icon>
             <v-chip size="small" variant="tonal" color="secondary" v-if="auto.actionDevice">
@@ -127,7 +150,16 @@ async function deleteAutomation(id) {
         <v-card-title class="text-h6 font-weight-bold pa-0 mb-4">Yangi stsenariy</v-card-title>
         <v-form @submit.prevent="createAutomation">
           <v-text-field v-model="form.name" label="Stsenariy nomi" required class="mb-2" />
-          <v-select v-model="form.triggerType" label="Trigger turi" :items="[{title:'Sensor',value:'SENSOR'},{title:'Jadval',value:'SCHEDULE'}]" class="mb-2" />
+          <v-select
+            v-model="form.triggerType"
+            label="Trigger turi"
+            :items="[
+              {title:'Sensor',value:'SENSOR'},
+              {title:'Issiqlik statusi',value:'HEAT_STATUS'},
+              {title:'Jadval',value:'SCHEDULE'},
+            ]"
+            class="mb-2"
+          />
 
           <template v-if="form.triggerType === 'SENSOR'">
             <v-select v-model="form.triggerDeviceId" label="Trigger sensor" :items="deviceStore.devices.filter(d => d.type === 'SENSOR')" item-title="name" item-value="id" class="mb-2" />
@@ -137,6 +169,17 @@ async function deleteAutomation(id) {
               </v-col>
               <v-col cols="6">
                 <v-text-field v-model.number="form.triggerValue" label="Qiymat" type="number" />
+              </v-col>
+            </v-row>
+          </template>
+          <template v-else-if="form.triggerType === 'HEAT_STATUS'">
+            <v-select v-model="form.triggerRoomId" label="Xona" :items="roomStore.rooms" item-title="name" item-value="id" class="mb-2" />
+            <v-row class="mb-2">
+              <v-col cols="6">
+                <v-select v-model="form.condition" label="Shart" :items="heatConditions" />
+              </v-col>
+              <v-col cols="6">
+                <v-select v-model="form.heatStatus" label="Issiqlik statusi" :items="heatStatuses" />
               </v-col>
             </v-row>
           </template>

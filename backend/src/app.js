@@ -13,6 +13,7 @@ const sensorRoutes = require('./routes/sensors');
 const automationRoutes = require('./routes/automations');
 const notificationRoutes = require('./routes/notifications');
 const dashboardRoutes = require('./routes/dashboard');
+const heatRoutes = require('./routes/heat');
 
 const app = express();
 
@@ -42,6 +43,7 @@ app.use('/api/sensors', sensorRoutes);
 app.use('/api/automations', automationRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/dashboard', dashboardRoutes);
+app.use('/api/heat', heatRoutes);
 
 app.get('/api/health', (req, res) => {
   res.json({ success: true, data: { status: 'OK', timestamp: new Date().toISOString() } });

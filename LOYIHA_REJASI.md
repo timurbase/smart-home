@@ -1,5 +1,33 @@
 # LOYIHA REJASI (Implementation Plan)
 
+## 2026 Upgrade: Issiqlik Tarqalish Tenglamasi Asosidagi ThermoHome
+
+Ushbu loyiha endi "Issiqlik tarqalish tenglamasi asosida aqlli uy harorat monitoringi va boshqaruv tizimi" mavzusiga moslashtirildi. Upgrade doirasida AI, machine learning, neural network yoki prediction qo'shilmadi. Boshqaruv faqat sensor ma'lumotlari, diskret issiqlik tarqalish modeli va avtomatlashtirish qoidalariga asoslanadi.
+
+### Upgrade qilingan modullar
+
+- `backend/src/services/heatSimulation.js` - xonalar bo'yicha issiqlik tarqalishini hisoblash
+- `backend/src/routes/heat.js` va `backend/src/controllers/heatController.js` - heat API endpointlari
+- `backend/prisma/schema.prisma` - `RoomAdjacency`, `HeatSnapshot`, xona issiqlik parametrlarining qo'shilishi
+- `backend/src/services/automationEngine.js` - `HEAT_STATUS` triggerlarini bajarish
+- `frontend/src/stores/heat.js` va `frontend/src/services/heatService.js` - frontend heat state
+- `DashboardPage.vue`, `RoomsPage.vue`, `RoomDetailPage.vue`, `AnalyticsPage.vue`, `AutomationsPage.vue` - heat map, status, grafik va qoidalar
+
+### Amaliy bosqichlar
+
+1. Xona parametrlarini kiritish: maydon, hajm, comfortMin, comfortMax, criticalMax, thermalCoeff.
+2. Xonalar orasidagi bog'lanishni `RoomAdjacency` jadvalida saqlash.
+3. Harorat sensorlaridan real qiymatlarni olish.
+4. Diskret issiqlik tarqalish modeli orqali `simulatedTemp` hisoblash.
+5. Xonaga `COLD`, `NORMAL`, `HOT`, `VERY_HOT` statusini berish.
+6. `HeatSnapshot` jadvaliga tarixiy model natijalarini yozish.
+7. Dashboard va Rooms sahifalarida rangli holatlarni ko'rsatish.
+8. Analytics sahifasida heat history grafigini chiqarish.
+9. `HEAT_STATUS` avtomatlashtirish qoidasiga ko'ra konditsioner/ventilyatorni yoqish.
+10. README va texnik hujjatlarni yangi mavzuga mos yangilash.
+
+---
+
 ## Smart Home - Real Vaqt Boshqarish va Monitoring Tizimi
 
 ---

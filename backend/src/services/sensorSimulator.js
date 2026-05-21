@@ -2,9 +2,10 @@ const prisma = require('../config/database');
 const logger = require('../utils/logger');
 
 class SensorSimulator {
-  constructor(io, interval = 3000) {
+  constructor(io, interval = 3000, automationEngine = null) {
     this.io = io;
     this.interval = interval;
+    this.automationEngine = automationEngine;
     this.timer = null;
   }
 
@@ -106,6 +107,10 @@ class SensorSimulator {
 
         if (sensor.threshold != null && newValue > sensor.threshold) {
           await this.createAlert(sensor, newValue);
+        }
+
+        if (this.automationEngine) {
+          await this.automationEngine.checkSensorAutomations(sensor.id, newValue);
         }
       }
     } catch (err) {

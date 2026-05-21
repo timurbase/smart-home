@@ -36,9 +36,16 @@ const getById = async (req, res, next) => {
 
 const create = async (req, res, next) => {
   try {
-    const { name, icon, floor, description } = req.body;
+    const {
+      name, icon, floor, description, area, volume,
+      thermalCoeff, comfortMin, comfortMax, criticalMax,
+    } = req.body;
     const room = await prisma.room.create({
-      data: { name, icon, floor, description, userId: req.user.id },
+      data: {
+        name, icon, floor, description, area, volume,
+        thermalCoeff, comfortMin, comfortMax, criticalMax,
+        userId: req.user.id,
+      },
       include: { _count: { select: { devices: true } } },
     });
     res.status(201).json({ success: true, data: room });
@@ -49,10 +56,16 @@ const create = async (req, res, next) => {
 
 const update = async (req, res, next) => {
   try {
-    const { name, icon, floor, description } = req.body;
+    const {
+      name, icon, floor, description, area, volume,
+      thermalCoeff, comfortMin, comfortMax, criticalMax,
+    } = req.body;
     const room = await prisma.room.updateMany({
       where: { id: parseInt(req.params.id), userId: req.user.id },
-      data: { name, icon, floor, description },
+      data: {
+        name, icon, floor, description, area, volume,
+        thermalCoeff, comfortMin, comfortMax, criticalMax,
+      },
     });
     if (room.count === 0) {
       return res.status(404).json({ success: false, error: 'Xona topilmadi' });

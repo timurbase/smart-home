@@ -3,13 +3,17 @@ const app = require('./src/app');
 const env = require('./src/config/env');
 const initSocket = require('./src/config/socket');
 const SensorSimulator = require('./src/services/sensorSimulator');
+const AutomationEngine = require('./src/services/automationEngine');
+const HeatSimulationService = require('./src/services/heatSimulation');
 const logger = require('./src/utils/logger');
 const prisma = require('./src/config/database');
 
 const server = http.createServer(app);
 const io = initSocket(server);
+const automationEngine = new AutomationEngine(io);
 
 app.set('io', io);
+app.set('automationEngine', automationEngine);
 
 async function bootstrap() {
   // Idempotent seed — agar ma'lumotlar bazasi bo'sh bo'lsa, demo ma'lumotlarni yuklash
@@ -26,8 +30,10 @@ async function bootstrap() {
   }
 
   if (env.simulatorEnabled) {
-    const simulator = new SensorSimulator(io, env.sensorInterval);
+    const simulator = new SensorSimulator(io, env.sensorInterval, automationEngine);
+    const heatSimulation = new HeatSimulationService(io, automationEngine, Math.max(env.sensorInterval, 5000));
     simulator.start();
+    heatSimulation.start();
   }
 
   server.listen(env.port, () => {

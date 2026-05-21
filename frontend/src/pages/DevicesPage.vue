@@ -18,6 +18,8 @@ const categories = [
   { title: 'Harakat', value: 'MOTION' },
   { title: 'Rele', value: 'RELAY' },
   { title: 'Termostat', value: 'THERMOSTAT' },
+  { title: 'Ventilyator', value: 'FAN' },
+  { title: 'Isitgich', value: 'HEATER' },
 ]
 
 onMounted(() => {
